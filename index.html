@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>城寨: 창문 없는 방</title>
+<meta name="claude:search" content="구룡성채를 도트로 그린 2인용 채팅 심리극 게임 시안. 이름, 사진, 스탯을 정하고 7일 동안 대화하며 세 가지 결말 중 하나에 이른다.">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0c09;--box:#1b1913;--ink:#c4bda3;--dim:#85806a;--red:#7d2a20;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.8 'Nanum Gothic Coding',monospace;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:430px;margin:auto;padding:10px}
+canvas{width:100%;display:block;image-rendering:pixelated;border:3px solid #000}
+.box{background:var(--box);border:3px solid #000;box-shadow:inset 0 0 0 2px #463f2e;padding:13px;margin-top:9px}
+h2{margin:0 0 8px;font-size:18px}
+button,input{font:inherit;color:var(--ink);background:#29251b;border:2px solid #000;box-shadow:inset 0 0 0 1px #665c42;padding:6px 10px;margin:4px 4px 0 0}
+button{cursor:pointer}.main{background:var(--red);color:#efe5ca}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#log{height:220px;overflow:auto;background:#100f0b;padding:8px;margin:8px 0}
+.clue{border-left:3px solid var(--red);padding-left:9px}
+.dim{color:var(--dim);font-size:12px}
+img{width:44px;height:44px;object-fit:cover;vertical-align:middle;margin-right:8px;filter:sepia(.5) contrast(1.1)}
+input[type=file]{max-width:100%}
+.gl{animation:gl .4s steps(2) 2}@keyframes gl{25%{transform:translate(-5px,2px);filter:hue-rotate(60deg) contrast(2)}60%{transform:translate(5px,-2px) skewX(3deg);filter:invert(.3)}}
+.red{box-shadow:inset 0 0 90px 30px #a10f0f;background:#2a0707}
+@media(prefers-reduced-motion:reduce){.gl{animation:none}}
+#ev:not(:empty){border:2px solid var(--red);padding:8px;margin-top:8px}
+#cut{position:fixed;inset:0;z-index:9;background:#000;color:#b3221a;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:28px;font-weight:700;animation:cut 3.2s forwards;pointer-events:none}
+@keyframes cut{0%,8%{opacity:1;color:#000}20%{letter-spacing:0}75%{opacity:1;color:#b3221a;letter-spacing:5px}100%{opacity:0}}
+.end p,.end button{animation:up 1.4s both}.end p{animation-delay:2.8s}.end button{animation-delay:4.5s}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#cut{animation-duration:1s}.end p,.end button{animation:none}}
+.card{border:2px solid #000;box-shadow:inset 0 0 0 1px #665c42;padding:8px;margin:6px 0}.bar{flex:1;height:8px;background:#000}.bar i{display:block;height:100%;background:var(--red)}
+.it{display:inline-block;width:76px;text-align:center;font-size:11px;vertical-align:top;margin:4px 2px}.it svg{width:40px;height:40px;display:block;margin:auto;background:#0d0c09;border:2px solid #000;shape-rendering:crispEdges}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx i{position:absolute;top:-10px;width:3px;height:6px;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translateY(105vh)}}
+#fx.beat{animation:beat 1.6s infinite}@keyframes beat{15%,45%{box-shadow:inset 0 0 90px 20px #5a0805}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" width="200" height="140" role="img" aria-label="구룡성채 안뜰 도트 그림"></canvas>
+<div class="box" id="v"></div>
+<div class="row dim">힘들면 상담전화 109<button id="snd" onclick="mute()">소리 끄기</button><button onclick="start()">나가기</button></div>
+</main>
+<script>
+const g=document.getElementById('c').getContext('2d'),r=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const line=(c,a,b,d,e)=>{for(let i=0;i<=60;i++)r(c,a+(d-a)*i/60|0,b+(e-b)*i/60+Math.sin(i/19)*4|0,1,1)};
+let t=0,s;const n=m=>(s=s*16807%2147483647)%m;
+let sc='court';
+function draw(){
+s=11;
+if(sc=='e_go'){r('#c99a6a',0,0,200,140);r('#e8c98a',0,0,200,44);r('#fff1c0',146,18,22,22);for(let x=0;x<70;x+=23){r('#2a2620',x,30+n(25),21,110);for(let y=58;y<110;y+=12)r('#6a5a40',x+5,y,4,5)}r('#6d6458',0,108,200,32);r('#141210',112,88,7,26);r('#141210',128,90,7,24);r('#141210',113,82,5,6);r('#141210',129,84,5,6);for(let i=0;i<20;i++)r('#f4e4b0',(n(200)+t)%200,n(100),1,1);return}
+if(sc=='e_stay'){r('#1a1209',0,0,200,140);for(let i=6;i>0;i--){g.globalAlpha=.07;r('#e0a040',100-i*14,80-i*11,i*28,i*22)}g.globalAlpha=1;r('#3a2414',20,34,34,78);for(let y=44;y<104;y+=14)r('#6a4a28',14,y,46,5);r('#4a2a22',80,96,80,18);r('#141008',98,76,12,22);r('#141008',118,78,12,20);r('#ffd97a',150,70,5,8);line('#000',150,0,170,60);for(let i=0;i<40;i++)r('#8a7a58',n(200),(n(140)+t*2)%140,1,2);return}
+if(sc=='e_one'){r('#2a0605',0,0,200,140);r('#14100e',0,100,200,40);g.globalAlpha=.18;for(let i=0;i<8;i++)r('#ff6a50',94-i*5,i*14,12+i*10,14);g.globalAlpha=1;r('#000',88,64,4,48);r('#000',88,88,26,5);r('#000',110,90,4,22);r('#000',95,54,14,14);r('#000',94,68,16,22);r('#6a1410',132,116+Math.min(t%40,8),2,2);return}
+if(sc=='e_dawn'){r('#59656a',0,0,200,140);r('#343a38',0,0,60,140);r('#26221c',0,100,200,40);r('#8fa0a0',120,16,60,70);r('#343a38',148,16,4,70);r('#4a3626',50,92,100,8);r('#2a1e14',56,100,5,30);r('#2a1e14',139,100,5,30);for(const x of [68,116]){r('#c9c2a8',x,86,18,6);r('#8a846d',x+3,92,12,2)}r('#111',94,60,14,32);r('#111',96,48,10,12);for(let i=0;i<60;i++)r('#b8b4a4',n(200),(n(140)+t)%140,1,1);return}
+if(sc=='dead'){r('#070505',0,0,200,140);for(let i=0;i<300;i++)r(n(3)?'#150d0c':'#2a100d',n(200),n(140),1+n(3),1);
+r('#1c1a14',0,92,200,48);r('#0b0b08',140,26,34,66);r(t%37>4?'#3a2a14':'#8a6a30',145,66,24,1);
+r('#4d4a38',34,102,104,20);r('#6d6a55',36,96,22,12);r('#77735d',56,100,80,14);for(let i=60;i<132;i+=14)r('#55523f',i,101,2,13);
+r('#8d8a72',164,118,14,5);r('#2a2418',167,116,8,2);r(t%23>2?'#c9b878':'#3f3a28',96,20,5,6);r('#000',98,0,1,20);
+if(t%41<2)for(let i=0;i<14;i++)r('#7d2a20',0,n(140),200,1);return}
+if(sc!='court'){const m=sc=='market';r(m?'#140b0a':'#20231b',0,0,200,140);
+for(let i=0;i<500;i++)r(m?['#2a1210','#1d1512','#331a12'][n(3)]:['#2c2f22','#181a13','#43321f'][n(3)],n(200),n(140),1+n(3),1+n(4));
+for(let i=0;i<7;i++)line('#07070a',0,n(35),200,n(35));
+if(m){for(let x=8;x<200;x+=66){r('#4a1c16',x,48,52,8);r('#0a0606',x+4,56,44,50);r('#5a4630',x,92,52,7);for(let i=0;i<6;i++)r(['#6d8a6a','#b8ad8a','#7a3a34'][n(3)],x+4+i*8,82,4,10);r(t%23>3?'#e0472c':'#6a2418',x+22,30,9,13);r('#000',x+26,0,1,30)}r('#8d918c',80,62,2,22);r('#3a2818',79,84,4,8)}
+else{r('#0c0d0a',16,30,42,80);r('#3a2a1c',20,34,34,76);r('#b09a58',47,72,3,4);r('#4d4a38',96,92,90,24);r('#8d8a72',100,86,24,9);r('#4a2a22',130,92,56,14);r('#090a0c',128,30,34,28);for(let i=132;i<162;i+=7)r('#55503c',i,30,1,28);r(t%29>2?'#e4dc9a':'#55503c',94,22,6,6);r('#000',96,0,1,22)}
+r('#9bb5b0',76,(t*5)%140,1,3);return}r('#1d211b',0,0,200,140);r('#8fa0a0',82,0,36,7);
+for(let f=0;f<5;f++){let y=8+f*27;
+ for(let x=50;x<150;x+=25){r('#2e3025',x,y,23,22);r(n(4)?'#0c0d0a':'#a8843e',x+4,y+4,9,11);r('#4a4532',x+8,y+4,1,11)}
+ r('#55503c',48,y+20,104,3);for(let x=50;x<150;x+=5)r('#14140f',x,y+13,1,7);r('#14140f',48,y+13,104,1);
+ for(let i=0;i<4;i++)r(['#3b5566','#7a3a34','#8d8a72','#4c5a3a'][n(4)],55+n(85),y+14,4+n(5),6+n(6))}
+for(const [x,d] of [[0,1],[150,-1]]){r('#26231a',x,0,50,140);
+ for(let i=0;i<350;i++)r(['#353023','#1a1812','#43321f','#2f3426'][n(4)],x+n(48),n(140),1+n(3),1+n(4));
+ for(let y=18;y<140;y+=34){r('#0b0b08',x+10,y,18,20);r('#57503a',x,y+22,50,3);for(let i=2;i<50;i+=6)r('#0b0b08',x+i,y+14,1,8);r('#6b6858',x+32,y+3,12,8)}
+ r('#6a4228',d>0?44:152,0,3,140)}
+for(let i=0;i<26;i++)r('#0e0e0a',62+i*3,118-i*3,9,2);line('#0e0e0a',62,110,140,32);
+for(let i=0;i<12;i++)line(n(2)?'#08080a':'#14110c',0,n(70),200,n(70));
+g.font='bold 11px serif';g.textBaseline='top';
+[['#8b2a20','#e8d9a8','牙醫',24,30],['#b38a2e','#4a1a12','素食',132,52],['#7d231c','#e8d9a8','藥行',20,92]].forEach(([b,c,w,x,y],i)=>{r('#090906',x-2,y-2,30,18);r(b,x,y,26,14);g.fillStyle=(i==0&&t%19<2)?b:c;g.fillText(w,x+2,y+1)});
+let on=t%31>2;r(on?'#ffe7a0':'#4d4630',99,35,3,4);if(on){g.globalAlpha=.07;for(let i=1;i<6;i++)r('#ffd97a',100-i*7,37-i*5,i*14,i*11);g.globalAlpha=1}
+r('#9bb5b0',47,(t*5)%140,1,3);g.globalAlpha=.3;r('#000',0,112,200,28);r('#000',0,0,14,140);r('#000',186,0,14,140);g.globalAlpha=1}
+draw();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{t++;draw()},170);
+
+const D=[
+['퇴거 통지','문틈에 통지서가 끼워져 있다. 7일 뒤 이 동은 철거된다. 받는 사람 칸의 이름 하나가 긁혀 지워졌다.','네가 긁어 지웠다. 서류에는 한 명만 거주자로 올라 있다.','지워지기 전 통지서를 봤다. 남아 있던 건 상대 이름뿐이었다.','누구 이름이었는지 따진다'],
+['사라진 돈','깡통에 모아 둔 이주비가 절반 비어 있다.','빚을 갚느라 네가 꺼냈다. 말하면 떠날 돈이 없다는 게 들통난다.','상대가 한밤중에 깡통을 여는 걸 봤다. 자는 척했다.','돈의 행방과 거짓말'],
+['알약','이름 없는 약봉지가 베개 밑에서 나온다. 누가 먹었는지 둘의 기억이 다르다.','상대의 국에 섞은 적이 있다. 재우지 않으면 떠날 것 같았다.','며칠째 기억이 끊긴다. 약봉지의 글씨는 상대의 것이다.','무엇을 먹였고 무엇을 잊었는지'],
+['옆집 여자','옆방 여자가 말한다. “어젯밤 그렇게 소리 지르더니 괜찮아?” 둘 다 기억이 없다.','소리 지른 건 너다. 상대가 죽어 버렸으면 좋겠다고 말했다.','그 말을 들었다. 그 뒤로 등을 보이고 잠들 수 없다.','서로에게 했던 가장 아픈 말'],
+['정전','하루 종일 불이 나갔다. 어둠 속에서 누군가 부엌 서랍을 연다.','서랍의 칼이 없어졌다. 네가 가져가지 않았다고 생각한다. 확신은 없다.','칼을 숨긴 건 너다. 어디 숨겼는지 말하지 않기로 했다.','칼은 누가, 왜'],
+['배표 한 장','벽 틈에서 마카오행 배표가 나온다. 한 장뿐이다.','네가 샀다. 처음엔 두 장을 사려 했다. 정말로.','표를 산 사람이 누군지 안다. 판 사람이 말해 줬다.','버릴 생각이었는지 묻는다'],
+['마지막 밤','복도 끝에서 벽 부수는 소리가 가까워진다. 아침이면 여기는 없다.','아직 말하지 않은 것 하나를 고백하거나, 끝까지 숨길 수 있다.','상대를 믿을 이유와 믿지 못할 이유를 하나씩 말해야 한다.','나갈지, 남을지']];
+let P,day,who,chat,pick,tries;
+const $=i=>document.getElementById(i),show=h=>$('v').innerHTML=h;
+const esc=x=>x.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const b=(l,f,m)=>`<button class="${m?'main':''}" onclick="${f}">${l}</button>`;
+let L=0,ev=null;
+function glitch(red){const m=document.querySelector('main');m.classList.remove('gl');void m.offsetWidth;m.classList.add('gl');if(red){document.body.classList.add('red');setTimeout(()=>document.body.classList.remove('red'),450)}}
+setInterval(()=>{if(day>0&&$('log')&&Math.random()<.3)glitch()},9000);
+const E=['문 밖에서 상대의 목소리가 들린다. 상대는 지금 방 안에 있다.','불이 꺼졌다. 다시 켜지니 식탁의 칼 위치가 바뀌어 있다.','철거반이 문을 부수듯 두드린다.','벽 너머에서 당신들의 어제 싸움이 그대로 재생된다.'];
+setInterval(()=>{if($('log')&&!ev&&Math.random()<.5){ev=E[Math.random()*E.length|0];glitch(1);showEv()}},60000);
+function showEv(){if(ev&&$('ev'))$('ev').innerHTML=`<b>돌발</b> ${ev}<br>${b('맞선다',"react('체력')")}${b('살핀다',"react('관찰력')")}`}
+function react(k){const ok=(Math.random()*20|0)+1+P[who].st[k]/5>=15;if(!ok){P[who].st.이성=Math.max(0,P[who].st.이성-5);glitch(1)}sys(`[돌발] ${ev} ${P[who].name}: ${ok?'버텨 냈다.':'무너졌다. 이성 -5.'}`);ev=null;$('ev').textContent=''}
+function sys(x){chat.push({w:'S',x});logs()}
+function search(){const f=['쥐약 봉지','부엌칼','깨진 거울 조각','상대가 숨긴 신분증'],x=f[Math.random()*4|0];P[who].items.push(x);card();$('act').innerHTML=`<p class="clue">${x}을(를) 찾았다. 상대는 모른다.</p>`}
+function love(x){L++;sys(`${P[who].name}이(가) ${x} 방이 조금 더 좁아진다. (집착 ${L})`);if(L>=3)glitch()}
+const W=['쥐약 봉지','부엌칼','깨진 거울 조각','녹슨 칼'];
+function attack(){const w=P[who].items.find(i=>W.includes(i));$('act').innerHTML=w?`<p class="clue">${w}. 상대는 등을 돌리고 있다. 정말 죽이겠습니까?</p>${b('죽인다','strike()',1)}${b('내려놓는다',"$('act').textContent=''")}`:'<p class="dim">손에 쥔 것이 없다. 집 안을 뒤져야 한다.</p>'}
+function strike(){const h=who=='A'?'B':'A',d=()=>(Math.random()*20|0)+1;glitch(1);
+const atk=d()+P[who].st.연기력/5,def=d()+P[h].st.관찰력/5;
+if(atk<=def&&d()+P[h].st.체력/5>=12){clearInterval(T);ev=null;const me=who;who=h;dead(w,me,true)}else if(atk>=def){clearInterval(T);ev=null;dead(w,h)}else{P[who].st.이성=Math.max(0,P[who].st.이성-10);P[who].items=P[who].items.filter(i=>!W.includes(i));$('act').textContent='';sys(`${P[h].name}이(가) 눈치챘다. 손에 든 것을 빼앗겼다. 이제 둘 다 안다.`)}}
+function dead(w,h,back){sc='dead';glitch(1);const K=esc(P[who].name),V=esc(P[h].name),me=who;
+const scene=back?`${V}이(가) 당신을 해치려 했다. 당신은 그 손을 되돌렸다. 살려고 한 일이었는데, 다음 순간 상대는 움직이지 않는다.`:w=='쥐약 봉지'?'식은 죽 그릇이 엎어져 있다. 숟가락은 아직 상대의 손 가까이에 있다.':w=='깨진 거울 조각'?'바닥의 거울 조각마다 당신의 얼굴이 있다. 어느 것도 당신 같지 않다.':'방 안이 갑자기 조용해졌다. 당신의 손만 계속 떨린다.';
+const last=[...chat].reverse().find(c=>c.w==h);
+const after={'말을 건다':`“일어나.” 대답이 없다. 잠시 뒤 ${V}의 목소리가 당신의 입에서 흘러나온다.`,'흔적을 치운다':'치울수록 방은 처음 함께 들어온 날의 모습이 된다. 컵은 여전히 두 개다.','문을 연다':'복도에는 아무도 없다. 3년 동안 나가고 싶던 문인데, 발이 움직이지 않는다.'};
+window.kill={
+killer:()=>show(`<h2>${K}의 화면</h2><p>${scene}</p><p>${last?`${V}의 마지막 말: “${esc(last.x)}”`:`${V}은(는) 끝내 아무 말도 남기지 않았다.`}</p>${Object.keys(after).map(k=>b(k,`kill.act('${k}')`)).join('')}<p id="af" class="clue"></p>${b('다음',"kill.end()")}`),
+victim:()=>show(`<h2>${V}의 화면</h2><p>천장의 전구가 멀어진다. ${K}의 얼굴이 보인다. 울고 있는지, 안심하고 있는지 알 수 없다.</p><p class="dim">당신은 더 말할 수 없다.</p>${b('눈을 감는다',"kill.end()",1)}`),
+act:k=>{$('af').textContent='';$('af').innerHTML=after[k];glitch()},
+end:()=>show(ending('한 사람',back?`철거일 아침, ${K}은(는) 문을 등지고 앉아 있다.|먼저 손을 든 건 ${V}이었다. ${K}은(는) 그 말을 밤새 되뇐다. 살려고 그랬다고.|그런데 마지막 순간 ${V}의 얼굴은 화난 얼굴이 아니었다. 놀란 얼굴이었다.|둘 중 누가 더 먼저 상대를 포기했을까. 대답해 줄 사람은 이제 없다.|${K}은(는) 살아서 성채를 나간다. 잠든 적은 그 뒤로 거의 없다.`:`철거일 아침, 인부들이 문을 연다. ${K}은(는) 식탁에 그릇 두 개를 놓고 앉아 있다.|“혼자 사셨죠?” 서류를 넘기던 남자가 묻는다. ${K}은(는) 한참 만에 고개를 젓는다.|“${V}이(가) 아직 자고 있어서요.” 아무도 방 안쪽을 보려 하지 않는다.|끌려 나오며 ${K}은(는) 처음으로 소리를 지른다. 문 닫지 말라고, 깨면 혼자라고.|성채가 무너진 뒤에도 ${K}은(는) 밤마다 그 방의 문을 두드리는 꿈을 꾼다. 안에서 누가 묻는다. 왜 그랬어.`))};
+kill.killer()}
+const ICON={'쥐약 봉지':['#8a7a4a','..####..|...##...|..#..#..|.#.##.#.|.######.|.#.##.#.|.#....#.|.######.'],
+'부엌칼':['#b8bcb4','......##|.....###|....###.|...###..|..###...|.##.....|##......|#.......'],
+'녹슨 칼':['#a0582c','.......#|.....##.|....###.|...##...|.####...|..##....|.##.....|##......'],
+'깨진 거울 조각':['#8fc0c8','..#.....|..##....|.###..#.|.####.##|.##.#.##|####..#.|#####...|.###....'],
+'상대가 숨긴 신분증':['#6d9a7a','........|########|#..#...#|#.###..#|#..#.###|#.###..#|########|........'],
+'이름 없는 약':['#d8d2b8','........|.##.....|####....|####.##.|.##.####|....####|.....##.|........'],
+'위조 서류':['#c9b878','.#####..|.#...##.|.#.#..#.|.#....#.|.#.##.#.|.#....#.|.#.##.#.|.######.'],
+'상대의 옛 편지':['#c4948a','........|########|##....##|#.#..#.#|#..##..#|#......#|########|........']};
+function icon(k){const [c,m]=ICON[k];return `<svg viewBox="0 0 8 8" aria-hidden="true" fill="${c}">`+m.split('|').map((l,y)=>[...l].map((p,x)=>p=='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')+'</svg>'}
+function card(){const e=$('me');if(!e)return;const p=P[who],it=[...new Set(p.items)];e.innerHTML=`<div>${p.img?`<img src="${p.img}" alt="">`:''}<b>${esc(p.name)}</b> (${p.age})</div>`+Object.entries(p.st).map(([k,v])=>`<div class="row"><span style="width:52px">${k}</span><span class="bar"><i style="width:${Math.min(100,v*2)}%"></i></span><span style="width:24px">${v}</span></div>`).join('')+`<div class="dim">소지품 (나만 보임)</div>`+(it.length?it.map(k=>`<span class="it">${icon(k)}${k}</span>`).join(''):'<span class="dim">없음</span>')}
+function start(){P={A:mk(),B:mk()};day=0;L=0;ev=null;went={};clearInterval(T);sc='court';who='A';chat=[];pick={};tries=0;show(`<h2>城寨: 창문 없는 방</h2><p>1993년 홍콩, 구룡성채. 건물과 건물이 붙어 낮에도 해가 들지 않는다. 천장에서는 물이 새고, 비행기가 옥상을 스치듯 지나갈 때마다 벽이 운다.</p><p>당신들은 3년째 창문 없는 방 하나에서 살았다. 서로밖에 없어서 버텼고, 서로밖에 없어서 망가졌다. 성채는 곧 헐린다. 남은 시간은 7일.</p><p class="dim">살인, 자해와 자살 충동, 약물, 정신적 붕괴, 폭언을 다룹니다.</p>${b('알고 들어가기','prof()',1)}`)}
+function mk(){return{name:'',age:'',items:[],img:'',st:{체력:25,이성:25,관찰력:25,연기력:25}}}
+function prof(){const p=P[who],left=100-Object.values(p.st).reduce((a,c)=>a+c);show(`<h2>${who}의 기록</h2>${p.img?`<img src="${p.img}" alt="">`:''}<input type="file" accept="image/*" aria-label="사진" onchange="photo(this)"><br><input placeholder="이름" maxlength="12" value="${esc(p.name)}" oninput="P[who].name=this.value"> <input type="number" min="20" max="99" placeholder="나이 (20+)" value="${esc(p.age)}" oninput="P[who].age=this.value"><p class="dim">남은 점수 ${left}</p>`+Object.entries(p.st).map(([k,v])=>`<div class="row">${k}<span>${b('−',`add('${k}',-5)`)} ${v} ${b('+',`add('${k}',5)`)}</span></div>`).join('')+b('준비 완료','next()',1))}
+function photo(i){const f=new FileReader;f.onload=()=>{P[who].img=f.result;prof()};i.files[0]&&f.readAsDataURL(i.files[0])}
+function add(k,v){const s=P[who].st,sum=Object.values(s).reduce((a,c)=>a+c);if(s[k]+v>=0&&sum+v<=100)s[k]+=v;prof()}
+function next(){P[who].name=P[who].name.trim()||who;P[who].age=Math.max(20,+P[who].age||20);if(who=='A'){who='B';prof()}else{who='A';room()}}
+const M=['','통지서 일로 관리인이 다녀갔다. “서류상 이 방엔 한 사람만 살아.”','빚쟁이가 문에 붉은 페인트를 칠했다. 돈의 행방을 아는 사람이 더 있다.','암시장 약장수가 둘 중 한 명의 이름을 부르며 외상값을 묻는다.','옆집 여자가 사라졌다. 마지막으로 다툰 사람은 이 방의 누군가다.','복도에 핏빛 녹물이 번진다. 성채를 떠나는 사람들이 문을 잠그고 가지 않는다.','위아래 층이 모두 비었다. 이제 비명을 질러도 들을 사람이 없다.'];
+let went={},T;
+function out(){clearInterval(T);const a=who=='A',k=day+who;sc=a?'market':'room';
+const o=a?['이름 없는 약','녹슨 칼','위조 서류','상대의 옛 편지']:['서랍을 뒤진다','문에 귀를 댄다','거울을 본다'];
+show(`<h2>${a?'A: 암시장':'B: 남겨진 방'}</h2><p class="dim">서로 다른 화면입니다. <b id="tm"></b></p><p>${a?'녹슨 셔터 뒤, 붉은 등 아래 좌판이 열린다. 상인은 값 대신 비밀 하나를 달라고 한다. 하나만 가져갈 수 있다.':'문이 닫히고 발소리가 멀어진다. 잠시 뒤, 같은 발소리가 다시 가까워진다.'}</p><div id="o">${went[k]||o.map((x,i)=>b(x,`got(${i},'${x}')`)).join('')}</div>${b('방에서 마주한다','back()',1)}`);
+let left=120;const tick=()=>{const e=$('tm');if(!e)return clearInterval(T);e.textContent=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'시간이 다 됐다';if(left)left--};tick();T=setInterval(tick,1000)}
+function got(i,x){const text=who=='A'?x+'을(를) 품에 숨겼다.':['상대의 옷 속에서 배표 조각이 나온다.','낯선 목소리가 말한다. “걔, 오늘 안 돌아와.”','거울 속의 당신이 반 박자 늦게 고개를 든다.'][i];if(who=='A'){P.A.items.push(x);$('o').insertAdjacentHTML('afterend',`<span class="it">${icon(x)}${x}</span>`)}went[day+who]=`<p class="clue">${text}</p>`;$('o').innerHTML=went[day+who]}
+function back(){clearInterval(T);room()}
+function fight(k){const you=who,him=who=='A'?'B':'A',d=()=>1+Math.random()*20|0;
+const bonus=w=>P[w].items.includes({체력:'녹슨 칼',연기력:'위조 서류',관찰력:'상대의 옛 편지'}[k])?3:0;
+const x=d(),y=d(),mine=x+(P[you].st[k]/5|0)+bonus(you),his=y+(P[him].st[k]/5|0)+bonus(him),lose=mine>=his?him:you;
+P[lose].st.이성=Math.max(0,P[lose].st.이성-5);P[lose].st.체력=Math.max(0,P[lose].st.체력-5);const item=P[lose].items.at(-1);
+chat.push({w:'S',x:`[${k} 판정] ${P[you].name} ${mine} : ${his} ${P[him].name}. ${P[lose].name}의 이성·체력 -5.${item?' 몸싸움 끝에 숨긴 '+item+'이(가) 바닥에 떨어진다.':''} 진 쪽은 숨긴 말 하나를 꺼내야 한다.`});logs()}
+function room(){sc=day%2?'room':'court';const d=D[day],p=P[who];show(`<h2>${day+1}일째: ${d[0]}</h2><p>${M[day]}</p><p>${d[1]}</p><div id="me" class="card"></div><div class="row"><span>${esc(p.name)}의 화면</span></div><p class="clue">${d[who=='A'?2:3]}</p>${p.st.관찰력>=35?'<p class="dim">당신은 눈치챈다. 상대의 손이 떨리고 있다.</p>':''}<p class="dim">대화 주제: ${d[4]} (약 13분)</p>${(L>=3?'<p class="clue">문이 열리지 않는다. 더는 밖에 나갈 수 없다.</p>':b('흩어진다 (2분)','out()'))}<div>${b('집을 뒤진다','search()')}${b('끌어안는다',"love('상대를 놓아주지 않는다.')")}${b('문을 잠근다',"love('문을 잠그고 열쇠를 삼키듯 쥔다.')")}${b('죽인다','attack()',1)}</div><div id="act"></div><div id="ev"></div><div id="log"></div><div>싸움: ${b('몰아붙인다',"fight('연기력')")}${b('추궁한다',"fight('관찰력')")}${b('붙잡는다',"fight('체력')")}</div><div class="row"><input id="m" style="flex:1;min-width:0" placeholder="말하기" onkeydown="if(event.key=='Enter'&&!event.isComposing)send()">${b('보내기','send()')}</div>${day<6?b('하루를 넘긴다','nextDay()',1):b('결정의 시간',"who='A';end()",1)}`);logs();showEv()}
+function logs(){card();const l=$('log');l.textContent='';chat.forEach(c=>{const e=document.createElement('div');let x=c.x;if(c.w!=who&&c.w!='S'&&P[who].st.이성<=15)x=x.replace(/\S+/g,(w,i)=>i%3==0?'…죽어':w);e.textContent=c.w=='S'?x:P[c.w].name+': '+x;if(c.w!='S'&&P[c.w].img){const im=new Image;im.src=P[c.w].img;im.alt='';im.style.cssText='width:26px;height:26px;margin-right:6px';e.prepend(im)}l.append(e)});l.scrollTop=1e6}
+function send(){const x=$('m').value.trim();if(!x)return;chat.push({w:who,x});$('m').value='';logs()}
+function end(){show(`<h2>${esc(P[who].name)}의 선택</h2><p class="dim">상대에게 화면을 보이지 마세요.</p>${L>=5?'<p class="clue">나간다는 말이 더는 입 밖에 나오지 않는다.</p>':b('함께 나간다',"choose('go')")}${b('여기에 남는다',"choose('stay')")}${b('상대를 죽인다',"choose('kill')",1)}`)}
+function choose(c){pick[who]=c;if(who=='A'){who='B';show(`<p>B에게 화면을 넘기세요.</p>${b('내가 B다','end()',1)}`)}else result()}
+function result(){const a=pick.A,c=pick.B;
+if(a!='kill'&&c!='kill'&&a!=c&&!tries){tries=1;who='A';show(`<p>둘의 대답이 엇갈렸다. 마지막으로 한 번 더 말할 수 있다.</p>${b('다시 대화한다','room()',1)}`);return}
+const k=a==c&&a!='kill'?a:'kill';
+const A=esc(P.A.name),B=esc(P.B.name),win=a=='kill'&&c!='kill'?A:c=='kill'&&a!='kill'?B:'';
+const T3={go:['함께 나간다',`성채의 마지막 골목을 빠져나오자 햇빛이 쏟아진다. ${A}은(는) 눈을 뜨지 못하고, ${B}은(는) 자꾸 뒤를 돌아본다.|둘은 손을 잡고 있다. 놓으면 안 될 것 같아서인지, 놓으면 도망칠 것 같아서인지는 모른다.|새 방에는 창문이 있다. 첫날 밤, 둘 중 하나가 말없이 창을 신문지로 가린다. 다른 하나는 말리지 않는다.|식탁에서는 여전히 상대가 먼저 먹기를 기다린다. 잠들 때는 숨소리를 센다.|성채는 사라졌다. 방은 따라왔다.`],
+stay:['여기에 남는다',`문을 안에서 잠그고, 열쇠는 둘 다 모르는 곳에 둔다.|철거반의 소리가 한 층씩 내려온다. 그러다 어느 날 뚝 끊긴다. 이 동만 공사가 밀렸다는 말이 문틈으로 들려온다.|${A}은(는) 날짜를 벽에 긋고, ${B}은(는) 밤마다 그 선을 지운다. 오늘은 언제나 일곱째 날이다.|싸우고, 울리고, 끌어안는다. 미안하다는 말은 이제 인사처럼 가볍다.|“후회해?” 누가 물었는지 모른다. 대답도 돌아오지 않는다. 전구만 깜빡인다.`],
+kill:['한 사람',(win?`${win}만 문 앞에 선다. 신발은 아직 두 켤레가 나란히 놓여 있다.|계단을 내려가는 동안 뒤에서 발소리가 따라온다. 멈추면 같이 멈춘다.|`:a=='kill'&&c=='kill'?'둘은 같은 순간 같은 결정을 했다. 서로의 눈에서 같은 것을 보았다.|불이 꺼졌다 켜졌을 때 서 있는 사람은 하나였다.|':'끝내 대답은 맞지 않았다. 아무도 먼저 놓아주지 않았다.|불이 꺼졌다 켜졌을 때 숨 쉬는 사람은 하나뿐이었다.|')+'몇 해가 지나도 살아남은 사람은 식탁에 컵을 두 개 놓는다.|누가 불러도 한 박자 늦게 돌아본다. 그 이름이 자기 것인지 잠시 생각한다.|마지막 말은 흐려졌는데 목소리는 흐려지지 않는다.']}[k];
+show(ending(T3[0],T3[1]))}
+function ending(h,t){return `<h2>엔딩: ${h}</h2>`+t.split('|').map((x,i)=>`<p style="animation-delay:${3+i*2.5}s">${x}</p>`).join('')+`<button style="animation-delay:${4+t.split('|').length*2.5}s" onclick="start()">처음으로</button>`}
+function fx(k){const d=document.createElement('div');d.id='fx';for(let i=0;i<36;i++){const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;animation-delay:${-Math.random()*9}s;animation-duration:${5+Math.random()*6}s;background:${['#ffe9a8','#b09060','#8e1b14','#d8d6cc'][k]}`;d.append(e)}if(k==2)d.className='beat';document.body.append(d)}
+let ac,vol,quiet=false,mood=0,theme=2;
+function tone(f,d,v,type,to){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);a.gain.setValueAtTime(.001,n);a.gain.exponentialRampToValueAtTime(v,n+Math.min(.3,d/4));a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(vol);o.start(n);o.stop(n+d)}
+function audio(){if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C;vol=ac.createGain();vol.gain.value=quiet?0:.5;vol.connect(ac.destination);let i=0;
+setInterval(()=>{if(mood){if(i%4==0){tone([[262,330,392,523],[196,233,262,233],[220,208,175,165],[330,294,247,220]][theme][i/4%4],4,.12,theme==2?'sawtooth':'triangle');tone([131,98,55,82][theme],4,.14)}}else{if(i%6==0){tone(55,6.5,.14,'sawtooth');tone(58,6.5,.08)}if(i%2==0){tone(70,.18,.3);setTimeout(()=>tone(62,.18,.2),230)}if(Math.random()<.25)tone(1400,.12,.06,'sine',600)}i++},600)}
+document.addEventListener('click',()=>{audio();ac&&ac.resume()});
+function mute(){quiet=!quiet;if(vol)vol.gain.value=quiet?0:.5;document.getElementById('snd').textContent=quiet?'소리 켜기':'소리 끄기'}
+new MutationObserver(()=>{const v=document.getElementById('v'),h=v.querySelector('h2'),end=!!h&&h.textContent.startsWith('엔딩');v.classList.toggle('end',end);
+if(end){const x=v.textContent;var k=x.includes('함께 나간다')?0:x.includes('여기에 남는다')?1:x.includes('철거일 아침')?3:2}
+if(end&&!mood){fx(k);sc=['e_go','e_stay','e_one','e_dawn'][k];draw();theme=k;const c=document.createElement('div');c.id='cut';c.textContent=h.textContent;c.style.filter=`hue-rotate(${[45,30,0,200][k]}deg) brightness(${k?1:1.6})`;document.body.append(c);setTimeout(()=>c.remove(),3300);if(k==2){glitch(1);tone(110,3,.6,'sawtooth',28);tone(117,3,.4,'square',30)}else tone([523,196,0,330][k],3,.3,'triangle')}if(!end)document.getElementById('fx')?.remove();mood=end?1:0}).observe(document.getElementById('v'),{childList:true});
+start();
+</script>
+<script>
+const DB='https://goro-30737-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/';
+let code='',es,view='start',rd=0,timer;
+const url=p=>DB+code+(p?'/'+p:'')+'.json';
+async function api(method,p,v){try{const r=await fetch(url(p),{method,body:v===undefined?undefined:JSON.stringify(v)});if(!r.ok)throw 0;return await r.json()}catch(e){note('연결에 실패했어요. 인터넷과 Firebase 규칙을 확인해 주세요.');throw e}}
+const put=(p,v)=>api('PUT',p,v),post=(p,v)=>api('POST',p,v);
+function note(x){let e=$('note');if(!e){e=document.createElement('p');e.id='note';e.className='clue';document.querySelector('main').append(e)}e.textContent=x}
+function clean(o){const p=mk();if(!o)return p;p.name=String(o.name||'').slice(0,12);p.age=parseInt(o.age)||'';p.ready=o.ready;if(/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(o.img))p.img=o.img;for(const k in p.st)if(o.st)p.st[k]=+o.st[k]||0;p.items=Object.values(o.items||{}).filter(i=>ICON[i]);return p}
+function connect(){localStorage.setItem('goro',JSON.stringify({code,who}));es&&es.close();es=new EventSource(url());const h=()=>{clearTimeout(timer);timer=setTimeout(pull,120)};es.addEventListener('put',h);es.addEventListener('patch',h)}
+async function pull(){const S=await api('GET','');if(!S||view=='end')return;
+for(const w of ['A','B'])if(!(w==who&&view=='prof'))P[w]=clean(S.p&&S.p[w]);
+chat=Object.values(S.chat||{});L=+S.L||0;DR=S.drug||{day:-1,from:0};const d=Math.min(6,+S.day||0),moved=d!=day;day=d;
+const e=S.end;
+if(e&&P.A.ready&&P.B.ready){view='end';clearInterval(T);ev=null;const me=who;who=e.k=='A'?'A':'B';dead(W.includes(e.w)?e.w:W[0],e.v=='A'?'A':'B',!!e.back);who=me;if(me==e.v)kill.victim();return}
+if(view=='prof')return;
+if(view=='wait'){if(P.A.ready&&P.B.ready)room();else if(!P[who].ready){view='prof';prof()}return}
+if(view=='picked'){const q=S.pick&&S.pick[rd];if(q&&q.A&&q.B){if(rd==0&&q.A!='kill'&&q.B!='kill'&&q.A!=q.B){rd=1;view='retry';show(`<p>둘의 대답이 엇갈렸다. 마지막으로 한 번 더 말할 수 있다.</p>${b('다시 대화한다','room()',1)}`)}else{view='end';pick=q;tries=rd;result0()}}return}
+if(view=='room'){moved?room():logs()}else if(view=='out'&&moved)room()}
+const room0=room,out0=out,end0=end,result0=result,love0=love,search0=search,got0=got,fight0=fight,react0=react,prof0=prof;
+prof=()=>{view='prof';prof0()};
+room=()=>{view='room';room0()};
+out=()=>{if(L>=3)return room();view='out';out0()};
+end=()=>{view='pick';end0()};
+choose=async c=>{view='picked';show('<p>상대의 선택을 기다리는 중…</p>');await put(`pick/${rd}/${who}`,c);pull()};
+next=async()=>{const p=P[who];p.name=p.name.trim()||who;p.age=Math.max(20,+p.age||20);p.ready=1;view='wait';show(`<h2>상대를 기다리는 중</h2><p>방 코드: <b>${code}</b></p>${b('초대 링크 복사','invite(this)',1)}`);await put('p/'+who,p);pull()};
+function invite(btn){const l=location.origin+location.pathname+'?r='+code;navigator.clipboard.writeText(l).then(()=>btn.textContent='복사됨',()=>note(l))}
+nextDay=()=>put('day',Math.min(6,day+1));
+sys=x=>{post('chat',{w:'S',x})};
+send=()=>{const x=$('m').value.trim().slice(0,300);if(!x)return;$('m').value='';post('chat',{w:who,x})};
+const stats=()=>{for(const w of ['A','B'])put(`p/${w}/st`,P[w].st)},items=()=>put(`p/${who}/items`,P[who].items);
+fight=k=>{const n=chat.length;fight0(k);post('chat',chat[n]);stats()};
+react=k=>{react0(k);put(`p/${who}/st`,P[who].st)};
+love=x=>{love0(x);put('L',L)};
+search=()=>{search0();items()};
+got=(i,x)=>{got0(i,x);if(who=='A')items()};
+strike=()=>{const h=who=='A'?'B':'A',d=()=>(Math.random()*20|0)+1,w=P[who].items.find(i=>W.includes(i));if(!w)return;glitch(1);
+const atk=d()+P[who].st.연기력/5,def=d()+P[h].st.관찰력/5;
+if(atk<=def&&d()+P[h].st.체력/5>=12)put('end',{k:h,v:who,w,back:true});
+else if(atk>=def)put('end',{k:who,v:h,w});
+else{P[who].st.이성=Math.max(0,P[who].st.이성-10);P[who].items=P[who].items.filter(i=>!W.includes(i));$('act').textContent='';put(`p/${who}/st`,P[who].st);items();sys(`${P[h].name}이(가) 눈치챘다. 손에 든 것을 빼앗겼다. 이제 둘 다 안다.`)}};
+photo=i=>{const f=i.files[0];if(!f)return;const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,96,96);P[who].img=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);prof()};im.src=URL.createObjectURL(f)};
+function reset(){es&&es.close();clearTimeout(timer);clearInterval(T);P={A:mk(),B:mk()};chat=[];day=0;L=0;rd=0;pick={};tries=0;ev=null;went={};sc='court';view='start'}
+start=()=>{reset();localStorage.removeItem('goro');const r=(new URLSearchParams(location.search).get('r')||'').replace(/[^A-Z0-9]/g,'');
+show(`<h2>城寨: 창문 없는 방</h2><p>1993년 홍콩, 구룡성채. 해가 들지 않는 방에서 3년. 서로밖에 없어서 버텼고, 서로밖에 없어서 망가졌다. 철거까지 7일.</p><p class="dim">살인, 자해와 자살 충동, 약물, 정신적 붕괴, 폭언을 다룹니다.</p>${b('방 만들기 (A)','create()',1)}<br><input id="code" placeholder="방 코드" value="${r}">${b('들어가기 (B)','join()')}`)};
+async function create(){reset();who='A';code=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n%31]).join('');await put('made',Date.now());view='prof';connect();prof()}
+async function join(){const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return;reset();code=c;if(!await api('GET','made'))return note('없는 방 코드예요.');who='B';view='prof';connect();prof()}
+let saved;try{saved=JSON.parse(localStorage.getItem('goro'))}catch(e){}
+if(saved&&saved.code){reset();code=saved.code;who=saved.who;view='wait';show('<p>방에 다시 들어가는 중…</p>'+b('처음으로','start()'));connect()}else start();
+</script>
+<script>
+const MS=[['미안','상대가 사과하게 만들기'],['사랑','상대의 입에서 사랑한다는 말 끌어내기'],['가지','상대가 가지 말라고 붙잡게 만들기'],['몰라','상대가 모른다고 발뺌하게 만들기'],['싫','상대가 싫다는 말을 뱉게 만들기'],['믿','상대가 믿음을 입에 올리게 만들기'],['나가','상대가 나가자는 말을 꺼내게 만들기']];
+let Q={};
+const key=()=>day+who,other=()=>who=='A'?'B':'A';
+function mission(){const e=$('q');if(!e)return;const q=Q[key()]||(Q[key()]={base:chat.length}),m=MS[(day+(who=='B'?3:0))%7];
+if(chat.slice(q.base).some(c=>c.w==other()&&c.x.includes(m[0])))q.done=1;
+const h=`<b>비밀 임무</b> ${m[1]}`+(q.done?`<p class="clue">성공. 상대의 비밀: ${D[day][who=='A'?3:2]}</p>`:'<p class="dim">성공하면 상대의 비밀이 열립니다.</p>')+(q.pick||`<div class="dim">오늘 밤, 몰래 한 가지만</div>${b('털어놓는다','night(0)')}${b('거짓말을 다듬는다','night(1)')}${b('뒤를 캔다','night(2)')}`);
+if(q.html!==h||!e.innerHTML){q.html=h;e.innerHTML=h}}
+function night(i){const q=Q[key()],p=P[who],k=['이성','연기력','관찰력'][i];if(q.pick)return;p.st[k]+=i?3:5;
+const it=[...new Set(P[other()].items)];q.pick=`<p class="clue">${k} +${i?3:5}.${i==2?' 상대의 짐에서 본 것: '+(it.join(', ')||'아직 아무것도 없다.'):''}</p>`;
+if(typeof put=='function')put(`p/${who}/st`,p.st);card();mission();if(i==0)sys(`${p.name}이(가) 무언가 털어놓고 싶어 한다.`)}
+const rm=room,lg=logs,st=start,dr=draw;
+room=()=>{rm();if($('me')){$('me').insertAdjacentHTML('afterend','<div id="q" class="card"></div>');mission()}};
+logs=()=>{lg();mission()};
+start=()=>{Q={};st()};
+draw=()=>{dr();if(sc!='room'&&sc!='court')return;const gap=Math.max(4,44-L*9),up=t%12<6?0:1;
+[[100-gap/2-8,'#7a3a34'],[100+gap/2,'#3b5566']].forEach(([x,c],i)=>{const y=108+(i?up:1-up);r('#c9a888',x+1,y,6,6);r('#0b0907',x+1,y-1,6,3);r(c,x,y+6,8,12);r('#0b0907',x+1,y+18,2,6);r('#0b0907',x+5,y+18,2,6)})};
+</script>
+<script>
+var DR={day:-1,from:0};
+const FAKE=['너 방금 뭐라고 했어?','사실 나 혼자 나갈 거야.','네가 자는 동안 다 정리했어.','아까 그 말, 진심이었어.','문밖에 누가 와 있어. 네가 불렀지?','이제 네 얼굴 보는 게 힘들어.','괜찮아. 넌 기억 못 할 거니까.'];
+const rm2=room,lg2=logs,st2=start;
+function spike(){const p=P.A,i=p.items.indexOf('이름 없는 약');if(who!='A'||i<0)return;p.items.splice(i,1);DR={day,from:chat.length};
+if(typeof put=='function'){put('p/A/items',p.items);put('drug',DR)}card();$('dose').innerHTML='<p class="clue">상대는 컵을 비웠다. 오늘 하루, 상대는 당신이 하지 않은 말을 듣는다.</p>'}
+room=()=>{rm2();const q=$('q');if(!q||who!='A')return;const has=P.A.items.includes('이름 없는 약');q.insertAdjacentHTML('afterend',`<div id="dose">${has?b('B의 컵에 약을 넣는다','spike()',1):''}</div>`)};
+logs=()=>{lg2();const l=$('log');if(!l||who!='B'||DR.day!=day)return;const real=[...l.children];
+const fake=n=>{const e=document.createElement('div');e.textContent=P.A.name+': '+FAKE[(day+n)%FAKE.length];if(P.A.img){const im=new Image;im.src=P.A.img;im.alt='';im.style.cssText='width:26px;height:26px;margin-right:6px';e.prepend(im)}return e};
+const first=fake(0);l.insertBefore(first,real[DR.from]||null);
+real.slice(DR.from).forEach((e,i)=>{if(i%3==1)e.after(fake(i))});l.scrollTop=1e6};
+start=()=>{DR={day:-1,from:0};st2()};
+</script>
+</body>
+
+
+</html>
